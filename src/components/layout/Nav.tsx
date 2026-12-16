@@ -41,7 +41,7 @@ export function Nav() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[padding,background-color,box-shadow] duration-500 ${
           scrolled && !open
-            ? 'bg-cream/85 py-2.5 shadow-[0_1px_0_rgb(37_41_35/0.08)] backdrop-blur-md'
+            ? 'bg-cream/95 py-2.5 shadow-[0_1px_0_rgb(37_41_35/0.08)] md:bg-cream/85 md:backdrop-blur-md'
             : 'py-4 md:py-6'
         }`}
       >

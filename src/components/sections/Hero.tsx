@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { clinic, hero } from '../../content/site'
-import { useCan3D, useWindowPointer } from '../../lib/hooks'
+import { useCan3D, useWindowPointer, useParallax } from '../../lib/hooks'
 import { SplitHeading, ease } from '../ui/Reveal'
 import { Underline } from '../art/Doodles'
 import { url } from '../../lib/url'
@@ -108,7 +108,7 @@ function HeroVisual() {
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const yText = useTransform(scrollYProgress, [0, 1], [0, -90])
   const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.15])
   const yVisual = useTransform(scrollYProgress, [0, 1], [0, 80])
@@ -118,7 +118,7 @@ export function Hero() {
   return (
     <section ref={ref} id="acasa" aria-labelledby="hero-title" className="relative overflow-hidden pt-24 pb-14 sm:pt-28 lg:pt-36 lg:pb-24">
       <div className="wrap grid items-center gap-x-10 gap-y-6 lg:grid-cols-12">
-        <motion.div style={reduce ? undefined : { y: yText, opacity: textOpacity }} className="relative z-10 lg:col-span-7">
+        <motion.div style={!fx ? undefined : { y: yText, opacity: textOpacity }} className="relative z-10 lg:col-span-7">
           <SplitHeading
             as="h1"
             id="hero-title"
@@ -185,7 +185,7 @@ export function Hero() {
           </motion.dl>
         </motion.div>
 
-        <motion.div style={reduce ? undefined : { y: yVisual, scale: scaleVisual, rotate: rotateVisual }} className="relative lg:col-span-5">
+        <motion.div style={!fx ? undefined : { y: yVisual, scale: scaleVisual, rotate: rotateVisual }} className="relative lg:col-span-5">
           <HeroVisual />
         </motion.div>
 

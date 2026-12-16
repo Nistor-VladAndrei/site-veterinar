@@ -37,16 +37,19 @@
   --animate-marquee: marquee 38s linear infinite;
 }
 
+/* Organic "breathing" for blobs. Transform-only so it runs on the GPU:
+   animating border-radius repaints the whole shape every frame, which
+   stutters on phones. The organic silhouette itself is set statically. */
 @keyframes blob {
   0%,
   100% {
-    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    transform: rotate(0deg) scale(1, 1);
   }
   33% {
-    border-radius: 45% 55% 40% 60% / 58% 42% 58% 42%;
+    transform: rotate(7deg) scale(1.04, 0.97);
   }
   66% {
-    border-radius: 52% 48% 62% 38% / 42% 58% 46% 54%;
+    transform: rotate(-5deg) scale(0.97, 1.04);
   }
 }
 @keyframes marquee {
@@ -103,7 +106,7 @@
   button {
     cursor: pointer;
   }
-  /* Static silhouette for morphing blobs — what reduced-motion visitors see. */
+  /* Organic silhouette for blobs (the animation only rotates/scales it). */
   .animate-blob {
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
   }
@@ -199,6 +202,11 @@
 @utility grain {
   position: relative;
   isolation: isolate;
+  @media (max-width: 767px) {
+    &::after {
+      display: none;
+    }
+  }
   &::after {
     content: '';
     position: absolute;
@@ -206,7 +214,6 @@
     z-index: -1;
     pointer-events: none;
     opacity: 0.35;
-    mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }

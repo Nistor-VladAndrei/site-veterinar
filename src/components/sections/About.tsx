@@ -1,17 +1,18 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { about } from '../../content/site'
 import { Eyebrow, Reveal, SplitHeading } from '../ui/Reveal'
 import { DrawnArrow, HeartDoodle, Spark, Squiggle } from '../art/Doodles'
 import { Render } from '../ui/Render'
 import { url } from '../../lib/url'
+import { useParallax } from '../../lib/hooks'
 
 export function About() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [50, -40])
   const yDoodle = useTransform(scrollYProgress, [0, 1], [-30, 50])
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const archScale = useTransform(scrollYProgress, [0, 0.45], [0.86, 1])
   const renderScale = useTransform(scrollYProgress, [0, 0.5], [1.15, 1])
   const badgeRotate = useTransform(scrollYProgress, [0, 1], [-40, 30])
@@ -21,13 +22,13 @@ export function About() {
       <div className="wrap grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
         {/* visual */}
         <div ref={ref} className="relative mx-auto w-full max-w-[34rem] lg:col-span-6 lg:mx-0">
-          <motion.div style={reduce ? undefined : { scale: archScale }} className="origin-bottom">
+          <motion.div style={!fx ? undefined : { scale: archScale }} className="origin-bottom">
           <Reveal y={40} className="relative aspect-[9/10.6] overflow-hidden rounded-t-[999px] rounded-b-[2.75rem] bg-forest">
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-forest-deep/60 to-transparent" />
-            <motion.div style={reduce ? undefined : { y, scale: renderScale }} className="absolute inset-x-[4%] bottom-[-4%] top-[10%] origin-bottom">
+            <motion.div style={!fx ? undefined : { y, scale: renderScale }} className="absolute inset-x-[4%] bottom-[-4%] top-[10%] origin-bottom">
               <Render name="about" alt="Un cățel 3D care privește curios în sus, lângă o minge de joacă" className="h-full w-full object-contain object-bottom" />
             </motion.div>
-            <motion.div style={{ y: yDoodle }} aria-hidden="true">
+            <motion.div style={!fx ? undefined : { y: yDoodle }} aria-hidden="true">
               <HeartDoodle className="absolute top-[48%] right-[7%] h-10 w-10 rotate-12" color="var(--color-peach)" />
               <Spark className="absolute top-[36%] right-[16%] h-5 w-5" color="var(--color-sun)" />
               <Squiggle className="absolute top-[9%] right-[30%] w-20 rotate-6" color="var(--color-sage)" />
@@ -40,7 +41,7 @@ export function About() {
           </Reveal>
           </motion.div>
 
-          <motion.div style={reduce ? undefined : { rotate: badgeRotate }} className="absolute -bottom-7 -left-3 grid h-28 w-28 rotate-[-8deg] place-items-center rounded-full bg-sun text-center sm:-left-8" aria-hidden="true">
+          <motion.div style={!fx ? undefined : { rotate: badgeRotate }} className="absolute -bottom-7 -left-3 grid h-28 w-28 rotate-[-8deg] place-items-center rounded-full bg-sun text-center sm:-left-8" aria-hidden="true">
             <span className="t-accent text-[1.05rem] leading-[1.05] text-forest-ink">
               fiecare
               <br />

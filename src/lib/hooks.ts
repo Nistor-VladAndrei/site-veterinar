@@ -100,3 +100,16 @@ export function useScrollLock(locked: boolean) {
     }
   }, [locked])
 }
+
+/**
+ * Scroll-linked effects (parallax, drift) run in JavaScript. On touch devices
+ * — iOS especially — scrolling happens off the main thread, so these lag
+ * behind the finger and look jittery. Enable them only with a fine pointer
+ * and when the visitor has not asked for reduced motion. Entrance animations
+ * (Reveal, SplitHeading) are time-based, GPU-composited and stay on everywhere.
+ */
+export function useParallax() {
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const fine = useMediaQuery('(hover: hover) and (pointer: fine)')
+  return fine && !reduce
+}

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { clinic, doctor } from '../content/site'
 import { Drift, Eyebrow, Reveal, SplitHeading, ease } from '../components/ui/Reveal'
 import { Render } from '../components/ui/Render'
@@ -7,6 +7,7 @@ import { Soon } from '../components/ui/Soon'
 import { HeartDoodle, Spark, Squiggle, Underline } from '../components/art/Doodles'
 import { FinalCta } from '../components/sections/FinalCta'
 import { url } from '../lib/url'
+import { useParallax } from '../lib/hooks'
 
 export function MedicPage() {
   return (
@@ -25,7 +26,7 @@ export function MedicPage() {
 function MedicHero() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const archY = useTransform(scrollYProgress, [0, 1], [0, 90])
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -40])
   const [firstName, ...rest] = doctor.name.replace('Dr. ', '').split(' ')
@@ -34,7 +35,7 @@ function MedicHero() {
     <section ref={ref} aria-labelledby="medic-title" className="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28">
       <div aria-hidden="true" className="animate-blob absolute -top-40 -right-40 h-[34rem] w-[34rem] bg-mint/70" />
       <div className="wrap relative grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
-        <motion.div style={reduce ? undefined : { y: copyY }} className="lg:col-span-6">
+        <motion.div style={!fx ? undefined : { y: copyY }} className="lg:col-span-6">
           <Eyebrow className="text-forest">{doctor.eyebrow}</Eyebrow>
           <SplitHeading
             as="h1"
@@ -60,7 +61,7 @@ function MedicHero() {
         </motion.div>
 
         <div className="relative mx-auto w-full max-w-[30rem] lg:col-span-5 lg:col-start-8">
-          <motion.div style={reduce ? undefined : { y: archY }}>
+          <motion.div style={!fx ? undefined : { y: archY }}>
             <Portrait />
           </motion.div>
           <motion.div
@@ -177,6 +178,7 @@ const stepRenders = ['dog-worried', 'dog-curious', 'cat-curious', 'cat-happy']
 function VisitSteps() {
   const ref = useRef<HTMLOListElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.6'] })
+  const fx = useParallax()
   const reduce = useReducedMotion()
   const line = useTransform(scrollYProgress, [0, 1], [0, 1])
 
@@ -197,15 +199,15 @@ function VisitSteps() {
             <div aria-hidden="true" className="absolute top-[4.25rem] right-0 left-0 hidden h-px bg-cream/15 lg:block" />
             <motion.div
               aria-hidden="true"
-              style={reduce ? undefined : { scaleX: line }}
+              style={!fx ? undefined : { scaleX: line }}
               className="absolute top-[4.25rem] right-0 left-0 hidden h-px origin-left bg-sun lg:block"
             />
             <ol ref={ref} className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {doctor.visit.steps.map((s, i) => (
                 <motion.li
                   key={s.title}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(40px)' }}
+                  whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
                   viewport={{ once: true, margin: '0px 0px -12% 0px' }}
                   transition={{ duration: 0.9, delay: 0.12 * i, ease }}
                   className="relative"
@@ -266,10 +268,11 @@ function Questions() {
 
 function QaItem({ item, index, open, onToggle }: { item: (typeof doctor.qa)[number]; index: number; open: boolean; onToggle: () => void }) {
   const id = useId()
+  const reduce = useReducedMotion()
   return (
     <motion.li
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(24px)' }}
+      whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
       transition={{ duration: 0.8, delay: 0.06 * index, ease }}
       className="border-b border-ink/12 first:border-t"

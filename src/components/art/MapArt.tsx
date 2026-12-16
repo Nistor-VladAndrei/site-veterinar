@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import { Render } from '../ui/Render'
 
 /** Illustrated (not to scale) neighbourhood map with a paw-shaped pin. */
@@ -34,16 +33,13 @@ export function MapArt() {
           <textPath href="#main-road" startOffset="8%">STR. ECATERINA TEODOROIU</textPath>
         </text>
       </svg>
-      <motion.div
-        className="absolute top-[53.5%] left-[53%] flex -translate-x-1/2 -translate-y-full flex-col items-center"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-      >
+      {/* CSS float (GPU) rather than a JS loop */}
+      <div className="absolute top-[53.5%] left-[53%] flex -translate-x-1/2 -translate-y-full animate-[float-y_2.4s_ease-in-out_infinite] flex-col items-center">
         <span className="mb-2 rounded-full bg-forest px-3 py-1 text-xs font-semibold whitespace-nowrap text-cream">Afrem · nr. 57</span>
         <span className="relative grid h-16 w-16 place-items-center rounded-full rounded-br-none bg-paper shadow-[0_12px_24px_-10px_rgb(18_39_31/0.45)] rotate-45">
           <Render name="paw" className="h-11 w-11 -rotate-45" />
         </span>
-      </motion.div>
+      </div>
     </div>
   )
 }

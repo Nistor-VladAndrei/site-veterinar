@@ -1,16 +1,22 @@
 import { motion, useReducedMotion, useTransform, type HTMLMotionProps, type MotionValue } from 'motion/react'
 import type { ElementType, ReactNode } from 'react'
+import { useParallax } from '../../lib/hooks'
 
 export const ease = [0.22, 1, 0.36, 1] as const
 
 type RevealProps = HTMLMotionProps<'div'> & { delay?: number; y?: number; children: ReactNode }
 
-/** Fades and lifts content in once it scrolls into view. */
+/**
+ * Fades and lifts content in once it scrolls into view.
+ * Uses a full `transform` string (not `y`) so Motion can hand the animation to
+ * the browser (WAAPI) and it runs on the GPU, smooth even while iOS scrolls.
+ */
 export function Reveal({ delay = 0, y = 28, children, ...rest }: RevealProps) {
+  const reduce = useReducedMotion()
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, transform: reduce ? 'none' : `translateY(${y}px)` }}
+      whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
       transition={{ duration: 0.9, delay, ease }}
       {...rest}
@@ -48,9 +54,16 @@ export function SplitHeading({
   id?: string
 }) {
   const words = text.split(' ')
+  // Motion's reducedMotion setting skips `x`/`y`, not raw `transform`, so we
+  // handle it here: reduced-motion visitors simply see the heading.
+  const from = useReducedMotion() ? 'none' : 'translateY(108%)'
   const anim = immediate
-    ? { initial: { y: '108%' }, animate: { y: '0%' } }
-    : { initial: { y: '108%' }, whileInView: { y: '0%' }, viewport: { once: true, margin: '0px 0px -10% 0px' } }
+    ? { initial: { transform: from }, animate: { transform: 'translateY(0%)' } }
+    : {
+        initial: { transform: from },
+        whileInView: { transform: 'translateY(0%)' },
+        viewport: { once: true, margin: '0px 0px -10% 0px' },
+      }
   return (
     <Tag className={className} id={id}>
       <span className="sr-only">{text}</span>
@@ -59,7 +72,7 @@ export function SplitHeading({
           const isAccent = accent.includes(w)
           const inner = (
             <motion.span
-              className={`inline-block will-change-transform ${isAccent ? `t-accent ${accentClassName}` : ''}`}
+              className={`inline-block ${isAccent ? `t-accent ${accentClassName}` : ''}`}
               {...anim}
               transition={{ duration: 0.95, delay: delay + i * stagger, ease }}
             >
@@ -91,7 +104,8 @@ export function Eyebrow({ children, className = '' }: { children: ReactNode; cla
 
 /**
  * Scroll-linked drift for a layer: moves (and optionally turns) as the given
- * scroll progress goes 0 → 1. Static for reduced-motion visitors.
+ * scroll progress goes 0 → 1. Static on touch devices and for reduced-motion
+ * visitors (see useParallax).
  */
 export function Drift({
   progress,
@@ -110,13 +124,13 @@ export function Drift({
   className?: string
   children: ReactNode
 }) {
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const ty = useTransform(progress, [0, 1], y)
   const tx = useTransform(progress, [0, 1], x)
   const tr = useTransform(progress, [0, 1], rotate)
   const ts = useTransform(progress, [0, 1], scale)
   return (
-    <motion.div className={className} style={reduce ? undefined : { y: ty, x: tx, rotate: tr, scale: ts }}>
+    <motion.div className={className} style={!fx ? undefined : { y: ty, x: tx, rotate: tr, scale: ts }}>
       {children}
     </motion.div>
   )

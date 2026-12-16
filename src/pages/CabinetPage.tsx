@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { cabinetPage, clinic, gallery, reviews, type GalleryItem, type Review } from '../content/site'
 import { Drift, Eyebrow, Reveal, SplitHeading, ease } from '../components/ui/Reveal'
 import { Render } from '../components/ui/Render'
@@ -7,7 +7,7 @@ import { Soon } from '../components/ui/Soon'
 import { blobShapes, toneSoft } from '../components/ui/tones'
 import { HeartDoodle, Spark } from '../components/art/Doodles'
 import { FinalCta } from '../components/sections/FinalCta'
-import { useScrollLock } from '../lib/hooks'
+import { useScrollLock, useParallax } from '../lib/hooks'
 
 export function CabinetPage() {
   return (
@@ -108,12 +108,13 @@ function Gallery() {
 function Tile({ item, index, className, onOpen }: { item: GalleryItem; index: number; className: string; onOpen?: () => void }) {
   const ref = useRef<HTMLLIElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const fx = useParallax()
   const reduce = useReducedMotion()
   const y = useTransform(scrollYProgress, [0, 1], [14, -14])
   const imgScale = useTransform(scrollYProgress, [0, 1], [1.12, 1])
 
   const caption = (
-    <span className="absolute bottom-3 left-3 rounded-full bg-paper/90 px-3.5 py-1.5 text-[0.85rem] font-semibold text-forest-ink backdrop-blur-sm md:bottom-4 md:left-4">
+    <span className="absolute bottom-3 left-3 rounded-full bg-paper/95 px-3.5 py-1.5 text-[0.85rem] font-semibold text-forest-ink md:bottom-4 md:left-4">
       {item.caption}
     </span>
   )
@@ -121,8 +122,8 @@ function Tile({ item, index, className, onOpen }: { item: GalleryItem; index: nu
   return (
     <motion.li
       ref={ref}
-      initial={{ opacity: 0, y: 50, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(50px) scale(0.97)' }}
+      whileInView={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       transition={{ duration: 0.9, delay: (index % 3) * 0.08, ease }}
       className={`relative overflow-hidden rounded-[1.6rem] md:rounded-[2rem] ${toneSoft[item.tone]} ${className}`}
@@ -134,7 +135,7 @@ function Tile({ item, index, className, onOpen }: { item: GalleryItem; index: nu
             alt={item.alt}
             loading="lazy"
             decoding="async"
-            style={reduce ? undefined : { scale: imgScale }}
+            style={!fx ? undefined : { scale: imgScale }}
             className="h-full w-full object-cover transition-[filter] duration-500 group-hover:brightness-105"
           />
           {caption}
@@ -146,7 +147,7 @@ function Tile({ item, index, className, onOpen }: { item: GalleryItem; index: nu
             className="absolute inset-[16%] bg-paper/55"
             style={{ borderRadius: blobShapes[index % blobShapes.length] }}
           />
-          <motion.div style={reduce ? undefined : { y }} className="absolute inset-x-0 top-0 bottom-[12%] grid place-items-center">
+          <motion.div style={!fx ? undefined : { y }} className="absolute inset-x-0 top-0 bottom-[12%] grid place-items-center">
             <Render name={item.placeholder} className="h-[66%] w-auto max-w-[62%] object-contain transition-transform duration-700 ease-[var(--ease-spring)] hover:-rotate-6 hover:scale-105" />
           </motion.div>
           <figcaption>{caption}</figcaption>
@@ -348,14 +349,15 @@ function ReviewsEmpty() {
 }
 
 function ReviewList({ items }: { items: Review[] }) {
+  const reduce = useReducedMotion()
   return (
     <>
     <ul className="columns-1 gap-4 md:columns-2">
       {items.map((r, i) => (
         <motion.li
           key={`${r.author}-${i}`}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(30px)' }}
+          whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
           viewport={{ once: true, margin: '0px 0px -10% 0px' }}
           transition={{ duration: 0.8, delay: (i % 2) * 0.1, ease }}
           className="mb-4 break-inside-avoid"

@@ -24,7 +24,7 @@ function MapCard() {
         ) : (
           <motion.div key="art" className="absolute inset-0" exit={{ opacity: 0 }}>
             <MapArt />
-            <div className="absolute inset-x-3 bottom-3 flex flex-col gap-2 rounded-[1.4rem] bg-paper/92 p-3 backdrop-blur sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:p-2 sm:pl-5">
+            <div className="absolute inset-x-3 bottom-3 flex flex-col gap-2 rounded-[1.4rem] bg-paper/95 p-3 md:backdrop-blur sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-center sm:justify-between sm:p-2 sm:pl-5">
               <p className="t-small text-ink-soft">
                 Hartă ilustrativă. Harta Google se încarcă doar la cererea ta.
               </p>

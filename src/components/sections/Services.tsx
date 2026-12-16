@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { clinic, services, servicesIntro, type Service } from '../../content/site'
 import { Eyebrow, Reveal, SplitHeading, ease } from '../ui/Reveal'
 import { blobShapes, toneBg, toneSoft } from '../ui/tones'
 import { Spark } from '../art/Doodles'
+import { useParallax } from '../../lib/hooks'
 
 function Stage({ index }: { index: number }) {
   const s = services[index]
@@ -168,7 +169,7 @@ function Row({
 
 export function Services() {
   const [active, setActive] = useState(0)
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] })
   const stageRotate = useTransform(scrollYProgress, [0, 1], [-5, 5])
@@ -180,7 +181,7 @@ export function Services() {
     <section ref={sectionRef} id="servicii" aria-labelledby="servicii-title" className="section-y relative">
       <div className="wrap">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <motion.div style={reduce ? undefined : { x: headX }} className="lg:col-span-7">
+          <motion.div style={!fx ? undefined : { x: headX }} className="lg:col-span-7">
             <Eyebrow className="text-forest">{servicesIntro.eyebrow}</Eyebrow>
             <SplitHeading
               id="servicii-title"
@@ -196,7 +197,7 @@ export function Services() {
 
         <div className="mt-14 grid gap-10 lg:mt-24 lg:grid-cols-12 lg:gap-16">
           <div className="hidden lg:col-span-5 lg:block">
-            <motion.div className="sticky top-28" style={reduce ? undefined : { rotate: stageRotate, y: stageY }}>
+            <motion.div className="sticky top-28" style={!fx ? undefined : { rotate: stageRotate, y: stageY }}>
               <Stage index={active} />
             </motion.div>
           </div>

@@ -1,9 +1,10 @@
 import { useRef, type PointerEvent } from 'react'
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { clinic, finalCta } from '../../content/site'
 import { Reveal, SplitHeading } from '../ui/Reveal'
 import { Render } from '../ui/Render'
 import { url } from '../../lib/url'
+import { useParallax } from '../../lib/hooks'
 
 function Layer({
   mx,
@@ -31,11 +32,10 @@ export function FinalCta() {
   const ref = useRef<HTMLDivElement>(null)
   const px = useMotionValue(0)
   const py = useMotionValue(0)
-  const reduce = useReducedMotion()
+  const fx = useParallax()
   const sectionRef = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'start 0.25'] })
   const cardScale = useTransform(scrollYProgress, [0, 1], [0.9, 1])
-  const cardRadius = useTransform(scrollYProgress, [0, 1], [140, 56])
   const duoY = useTransform(scrollYProgress, [0, 1], [120, 0])
   const duoRotate = useTransform(scrollYProgress, [0, 1], [6, 0])
   const mx = useSpring(px, { stiffness: 70, damping: 16 })
@@ -52,7 +52,7 @@ export function FinalCta() {
     <section ref={sectionRef} aria-labelledby="final-title" className="px-3 pb-3 sm:px-5 sm:pb-5">
       <motion.div
         ref={ref}
-        style={reduce ? undefined : { scale: cardScale, borderRadius: cardRadius }}
+        style={!fx ? undefined : { scale: cardScale }}
         onPointerMove={onMove}
         onPointerLeave={() => {
           px.set(0)
@@ -82,7 +82,7 @@ export function FinalCta() {
             </Reveal>
           </div>
 
-          <motion.div style={reduce ? undefined : { y: duoY, rotate: duoRotate }} className="relative mx-auto aspect-[4/3] w-full max-w-[40rem] lg:col-span-6">
+          <motion.div style={!fx ? undefined : { y: duoY, rotate: duoRotate }} className="relative mx-auto aspect-[4/3] w-full max-w-[40rem] lg:col-span-6">
             <Layer mx={mx} my={my} depth={-10} className="absolute inset-[8%_6%_10%_8%]">
               <div className="animate-blob h-full w-full bg-cream/70" />
             </Layer>
